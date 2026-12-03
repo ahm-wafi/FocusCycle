@@ -169,6 +169,13 @@ function Timer() {
             state.settings[WORK] > 60 || state.settings[SHORT_BREAK] > 60 || state.settings[LONG_BREAK] > 60
   };
 
+  // Closing applies new lengths by restarting the current session. Invalid values keep the window open.
+  const closeSettings = () => {
+    if (hasError()) return;
+    dispatch({ session: state.session, type: 'CHANGE_SESSION' });
+    setOpenSettings(false);
+  };
+
   // Shown until the first session is completed, so it matches what the timer is doing.
   const activityLabel =
     state.status === 'running' ? (state.session === WORK ? 'Focusing' : 'On a break') :
@@ -224,21 +231,12 @@ function Timer() {
         </button>
       <Modal
         isOpen={openSettings}
-        onRequestClose={() => {
-          if (!hasError()){
-            if (state.session === WORK) {
-              dispatch({session: WORK, type: 'CHANGE_SESSION' });
-            } else if (state.session === SHORT_BREAK) {
-              dispatch({session: SHORT_BREAK, type: 'CHANGE_SESSION' });
-            } else if (state.session === LONG_BREAK) {
-              dispatch({session: LONG_BREAK, type: 'CHANGE_SESSION' });
-            }
-            setOpenSettings(false);
-          }
-        }}
-        style={hasError() ? modalStyleError : modalStyle}
+        onRequestClose={closeSettings}
+        contentLabel='Timer settings'
+        className={hasError() ? 'settings-modal has-error' : 'settings-modal'}
+        overlayClassName='settings-overlay'
       >
-        <TimerSettingsModal state={state} dispatch={dispatch} />
+        <TimerSettingsModal state={state} dispatch={dispatch} onClose={closeSettings} />
       </Modal>
 
       </div>
@@ -354,30 +352,3 @@ function Timer() {
 }
 
 export default Timer
-
-
-const modalStyle = {
-  overlay: {
-    backgroundColor: 'rgba(51, 74, 109, 0.9)',
-  },
-  content: {
-    backgroundColor: "#0f172a",
-    border: '1px solid #0f172a',
-    borderRadius: '12px',
-    position: 'absolute',
-    height: 'fit-content',
-    width: 'min(365px, calc(100vw - 24px))',
-    top: '10.9vh',
-    left: '50%',
-    transform: 'translateX(-50%)',
-    outline: 'none'
-  },
-}
-
-const modalStyleError = {
-  ...modalStyle,
-  content: {
-    ...modalStyle.content,
-    border: '1px solid #ef4444'
-  }
-}
