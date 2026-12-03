@@ -1,8 +1,68 @@
 #root {
-  width: 100vw;
-  height: 100vh;
-  max-width: none;
+  width: 100%;
+  min-height: 100vh;
   margin: 0;
   padding: 0;
   text-align: left;
+}
+
+/* Two panels side by side on larger screens. */
+.app-shell {
+  display: flex;
+  gap: 1rem;
+  height: 100vh;
+  padding: 1rem;
+}
+
+.app-panel {
+  height: 100%;
+}
+
+.app-panel-task {
+  width: 35%;
+}
+
+.app-panel-timer {
+  width: 65%;
+}
+
+.task-list {
+  height: calc(100vh - 195px);
+}
+
+.timer-display {
+  font-size: clamp(4rem, 20vw, 8.5rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Phones and small tablets: stack the panels, timer first. */
+@media (max-width: 767.98px) {
+  .app-shell {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .app-panel-task,
+  .app-panel-timer {
+    width: 100%;
+  }
+
+  .app-panel-timer {
+    order: -1;
+    height: 70vh;
+    height: 70svh;
+    min-height: 460px;
+  }
+
+  .app-panel-task {
+    height: 75vh;
+    height: 75svh;
+    min-height: 420px;
+  }
+
+  .task-list {
+    height: calc(max(75vh, 420px) - 163px);
+    height: calc(max(75svh, 420px) - 163px);
+  }
 }

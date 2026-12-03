@@ -169,6 +169,11 @@ function Timer() {
             state.settings[WORK] > 60 || state.settings[SHORT_BREAK] > 60 || state.settings[LONG_BREAK] > 60
   };
 
+  // Shown until the first session is completed, so it matches what the timer is doing.
+  const activityLabel =
+    state.status === 'running' ? (state.session === WORK ? 'Focusing' : 'On a break') :
+    state.status === 'paused' ? 'Paused' : 'Ready to focus';
+
   // works on tick of the time
   useEffect(() => {
     if (state.status !== 'running') return;
@@ -209,8 +214,8 @@ function Timer() {
   return (
     <div className='position-relative d-flex card-background justify-content-center align-items-center w-100 h-100 rounded-3'>      
       <div className='position-absolute top-0 end-0 p-3'>
-        <button onClick={() => setOpenSettings(true)} className='btn card-background btn-sm focus:shadow-none focus:outline-none border-0'>
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="hover-stroke-light">
+        <button type='button' aria-label='Timer settings' title='Timer settings' onClick={() => setOpenSettings(true)} className='btn card-background btn-sm focus:shadow-none focus:outline-none border-0'>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="hover-stroke-light" aria-hidden="true">
             <path d="M20 7h-9"></path>
             <path d="M14 17H5"></path>
             <circle cx="17" cy="17" r="3"></circle>
@@ -254,7 +259,7 @@ function Timer() {
         </div>
 
         <div className='mt-2 mb-4 pb-3'>
-          <div className='fw-bold' style={{ fontSize: '8.5rem', lineHeight: 1  }}>
+          <div className='fw-bold timer-display'>
             {Math.floor(state.time / 3600) > 0 ? `${String(Math.floor(state.time / 3600)).padStart(2, '0')}:` : ''}
             {Math.floor((state.time % 3600) / 60) >= 0 && Math.floor(state.time) > 59 ? `${String(Math.floor((state.time % 3600) / 60)).padStart(2, '0')}:` : ''}
             {String(Math.floor(state.time % 60)).padStart(2, '0')}
@@ -266,7 +271,7 @@ function Timer() {
           <div className="h-1 w-100 overflow-hidden rounded-full bg-zinc-800 d-flex align-items-center justify-content-center">
             <div className="border-bottom border-2 border-zinc-600" style={{ width: '100%' }}></div>
           </div>
-          <div className='d-flex flex-row gap-3'>
+          <div className='d-flex flex-row flex-wrap justify-content-center gap-3'>
             <button className='btn btn-sm primary-button-hover card-background' onClick={() => dispatch({additional_time: 1500, type: 'ADD_MINUTES'})}>
               + 25 min
             </button>
@@ -327,7 +332,7 @@ function Timer() {
               <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/>
             </svg>
             <span>
-            {state.countSessions === 0 ? "Ready to focus" : 
+            {state.countSessions === 0 ? activityLabel : 
             state.countSessions === 1 ? "1 session completed" : 
             `${state.countSessions} sessions completed`
             }
@@ -361,9 +366,10 @@ const modalStyle = {
     borderRadius: '12px',
     position: 'absolute',
     height: 'fit-content',
-    width: '365px',
+    width: 'min(365px, calc(100vw - 24px))',
     top: '10.9vh',
-    left: 'calc(50% - 182.5px)',
+    left: '50%',
+    transform: 'translateX(-50%)',
     outline: 'none'
   },
 }
